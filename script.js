@@ -18,7 +18,6 @@ const AUTHORIZED_EMAIL = "jose.kleberr@gmail.com";
 document.addEventListener('DOMContentLoaded', function () { 
     // --- Referências aos Elementos HTML ---
     const settingsButton = document.getElementById('desktopSettingsBtn');
-    // const fabAddItemButton = document.getElementById('fabAddItem');
     const btnScrollToTop = document.getElementById('btnScrollToTop');
     const addItemForm = document.getElementById('addItemForm'); 
     const addCategoryForm = document.getElementById('addCategoryForm'); 
@@ -65,9 +64,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const confirmDeleteItemButton = document.getElementById('confirmDeleteItemButton');
     const deleteItemModalInstance = new bootstrap.Modal(deleteItemModalElement); 
 
-    //const fabIcon = fabAddItemButton.querySelector('i');
     const downloadPdfButton = document.getElementById('downloadPdfButton'); // Referência ao novo botão
-
 
     const loginScreen = document.getElementById("loginScreen");
     const appContainer = document.getElementById("appContainer");
