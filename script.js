@@ -134,6 +134,14 @@ document.addEventListener('DOMContentLoaded', function () {
         bsOffcanvas.hide();
     });
 
+    // Limpa os campos de busca sempre que o menu lateral for aberto
+    offcanvasMenuElement.addEventListener('show.bs.offcanvas', function () {
+        if (searchInputMobile) searchInputMobile.value = '';
+        if (searchInput) searchInput.value = '';
+        searchTerm = '';
+        renderList();
+    });
+
     // --- Estado da Aplicação ---
     let categories = []; 
     let items = []; 
@@ -318,13 +326,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function getFilteredItems() {
         let filtered = [...items];
+        
+        // Mantém o filtro de pendentes/comprados
         if (currentFilter === 'pending') filtered = filtered.filter(item => !item.Comprado);
         else if (currentFilter === 'bought') filtered = filtered.filter(item => item.Comprado);
+        
+        // Ajuste na busca: pesquisa apenas no Nome e na Marca
         if (searchTerm) {
             const term = searchTerm.toLowerCase();
             filtered = filtered.filter(item => 
-                item.Nome.toLowerCase().includes(term) || 
-                (item.Categoria && item.Categoria.toLowerCase().includes(term)) 
+                (item.Nome && item.Nome.toLowerCase().includes(term)) || 
+                (item.Marca && item.Marca.toLowerCase().includes(term)) // Opcional: busca por marca também
             );
         }
         return filtered;
@@ -340,7 +352,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function updateSearch(term) {
         const oldSearchTerm = searchTerm;
         const cleanedTerm = term.trim();
-        const minLength = 4;
+        const minLength = 3; // Mudei para 3 para ser mais rápido na resposta
 
         // Atualiza o valor exibido nos campos de busca
         if (searchInput.value !== term) searchInput.value = term;
@@ -353,24 +365,22 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        // Caso tenha 1 ou 2 caracteres → não filtrar, não mostrar toast
-        if (cleanedTerm.length < minLength) {
-            return;
-        }
+        // Caso tenha poucos caracteres → não filtrar
+        if (cleanedTerm.length < minLength) return;
 
         // Termo válido → aplicar busca
         searchTerm = cleanedTerm.toLowerCase();
         renderList();
 
-        // Exibir toast apenas no mobile
+        // Exibir toast apenas no mobile e se o termo mudou
         if (document.activeElement === searchInputMobile && oldSearchTerm !== searchTerm) {
             const filteredItems = getFilteredItems();
 
             if (filteredItems.length > 0) {
                 showToast("Busca", `Encontrado: ${filteredItems[0].Nome}`, "info");
-            bsOffcanvas.hide();
+                // Removido o bsOffcanvas.hide() automático para o usuário ver os resultados antes de fechar
             } else {
-                showToast("Busca", `Nenhum item para "${cleanedTerm}"`, "warning");
+                showToast("Busca", `Nenhum item encontrado`, "warning");
             }
         }
     }
