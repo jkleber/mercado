@@ -18,7 +18,8 @@ const AUTHORIZED_EMAIL = "jose.kleberr@gmail.com";
 document.addEventListener('DOMContentLoaded', function () { 
     // --- Referências aos Elementos HTML ---
     const settingsButton = document.getElementById('desktopSettingsBtn');
-    const fabAddItemButton = document.getElementById('fabAddItem');
+    // const fabAddItemButton = document.getElementById('fabAddItem');
+    const btnScrollToTop = document.getElementById('btnScrollToTop');
     const addItemForm = document.getElementById('addItemForm'); 
     const addCategoryForm = document.getElementById('addCategoryForm'); 
     const itemInput = document.getElementById('itemInput');
@@ -64,7 +65,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const confirmDeleteItemButton = document.getElementById('confirmDeleteItemButton');
     const deleteItemModalInstance = new bootstrap.Modal(deleteItemModalElement); 
 
-    const fabIcon = fabAddItemButton.querySelector('i');
+    //const fabIcon = fabAddItemButton.querySelector('i');
     const downloadPdfButton = document.getElementById('downloadPdfButton'); // Referência ao novo botão
 
 
@@ -1058,21 +1059,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 fabIcon.classList.add('bi-plus-lg');
             }
         }
-    }
+    }   
 
-    fabAddItemButton.addEventListener('click', function() {
-        const isCurrentlyHidden = !offcanvasMenuElement.classList.contains('show');
-        updateFabIconState(isCurrentlyHidden); 
-    });
-
-    offcanvasMenuElement.addEventListener('shown.bs.offcanvas', function () {
-        updateFabIconState(true); 
-    });
-
-    offcanvasMenuElement.addEventListener('hidden.bs.offcanvas', function () {
-        updateFabIconState(false); 
-    });
-    
     //console.log("Aplicativo Lista de Compras v2.7 (Download PDF)");
 
     document.getElementById('logoutButton').addEventListener('click', () => {
@@ -1102,5 +1090,21 @@ document.addEventListener('DOMContentLoaded', function () {
             saveEditCategoryButton.blur();
         });
     }
+
+    // Função para mostrar/esconder o botão e subir ao topo
+    window.onscroll = function() {
+        if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
+            btnScrollToTop.style.display = "flex"; // Isso faz o botão aparecer
+        } else {
+            btnScrollToTop.style.display = "none"; // Isso faz sumir no topo
+        }
+    };
+
+    btnScrollToTop.addEventListener('click', () => {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    });
         
 });
