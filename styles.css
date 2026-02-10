@@ -846,12 +846,22 @@ body.login-only {
 
 .category-items-wrapper {
     overflow: hidden;
-    max-height: 1000px; /* Altura máxima suficiente para a maioria dos casos */
+    max-height: 10000px; /* Altura máxima suficiente para a maioria dos casos */
     transition: max-height 0.45s ease; /* Altera a velocidade de mostrar/esconder itens da categoria */
 }
 
 .category-items-wrapper.collapsed {
-    max-height: 0;
+     max-height: 0 !important;
 }
 
+/* Garante a rolagem da página toda */
+html, body {
+    overflow-y: auto !important;
+    height: auto !important;
+    min-height: 100vh;
+}
 
+/* Ajuste do rodapé para o botão não cobrir a lista */
+#appContainer .container {
+    padding-bottom: 140px !important;
+}
