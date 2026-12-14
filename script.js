@@ -614,6 +614,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 if (!nowCollapsed) expandedCategories.add(category.name);
                 else expandedCategories.delete(category.name);
+
+                if (wasCollapsed && !nowCollapsed && currentFilter === 'all') {
+                    const navbarHeight = document.querySelector('.navbar').offsetHeight;
+                    const categoryTop = categoryHeader.getBoundingClientRect().top + window.scrollY;
+                    window.scrollTo({
+                        top: categoryTop - navbarHeight - 8,
+                        behavior: 'smooth'
+                    });
+                }
                 }
 
                 // 1) Clique na seta (comportamento existente)
