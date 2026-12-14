@@ -79,10 +79,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const animate = (timestamp) => {
             const progress = Math.min((timestamp - startTime) / duration, 1);
-            const easedProgress = progress < 0.5
-                ? 4 * progress ** 3
-                : 1 - Math.pow(-2 * progress + 2, 3) / 2;
-            window.scrollTo(0, startScrollY + (targetScrollY - startScrollY) * easedProgress);
+            window.scrollTo(0, startScrollY + (targetScrollY - startScrollY) * progress);
 
             if (progress < 1) {
                 categoryScrollAnimationFrame = requestAnimationFrame(animate);
