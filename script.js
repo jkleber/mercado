@@ -31,6 +31,72 @@ document.addEventListener('DOMContentLoaded', function () {
     const emojiPickerButton = document.getElementById('emojiPickerButton');
     const emojiPicker = document.getElementById('emojiPicker');
     const shoppingList = document.getElementById('shoppingList');
+    const categoryScrollSpacer = document.createElement('div');
+    categoryScrollSpacer.setAttribute('aria-hidden', 'true');
+    categoryScrollSpacer.style.height = '0px';
+    shoppingList.after(categoryScrollSpacer);
+    let categoryScrollAnimationFrame = null;
+    let removeCategoryScrollAnimationListeners = null;
+
+    function cancelCategoryScrollAnimation() {
+        if (categoryScrollAnimationFrame !== null) {
+            cancelAnimationFrame(categoryScrollAnimationFrame);
+            categoryScrollAnimationFrame = null;
+        }
+        if (removeCategoryScrollAnimationListeners) {
+            removeCategoryScrollAnimationListeners();
+            removeCategoryScrollAnimationListeners = null;
+        }
+    }
+
+    function animateCategoryScroll(targetScrollY) {
+        cancelCategoryScrollAnimation();
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            window.scrollTo(0, targetScrollY);
+            return;
+        }
+
+        const startScrollY = window.scrollY;
+        const startTime = performance.now();
+        const duration = 700;
+        const interruptOnUserInput = () => cancelCategoryScrollAnimation();
+        const interruptOnKeyDown = (event) => {
+            if (['ArrowDown', 'ArrowUp', 'End', 'Home', 'PageDown', 'PageUp', ' '].includes(event.key)) {
+                interruptOnUserInput();
+            }
+        };
+        const removeListeners = () => {
+            window.removeEventListener('wheel', interruptOnUserInput);
+            window.removeEventListener('touchstart', interruptOnUserInput);
+            window.removeEventListener('keydown', interruptOnKeyDown);
+        };
+
+        window.addEventListener('wheel', interruptOnUserInput, { passive: true });
+        window.addEventListener('touchstart', interruptOnUserInput, { passive: true });
+        window.addEventListener('keydown', interruptOnKeyDown);
+        removeCategoryScrollAnimationListeners = removeListeners;
+
+        const animate = (timestamp) => {
+            const progress = Math.min((timestamp - startTime) / duration, 1);
+            const easedProgress = progress < 0.5
+                ? 4 * progress ** 3
+                : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+            window.scrollTo(0, startScrollY + (targetScrollY - startScrollY) * easedProgress);
+
+            if (progress < 1) {
+                categoryScrollAnimationFrame = requestAnimationFrame(animate);
+            } else {
+                window.scrollTo(0, targetScrollY);
+                categoryScrollAnimationFrame = null;
+                removeListeners();
+                removeCategoryScrollAnimationListeners = null;
+            }
+        };
+
+        categoryScrollAnimationFrame = requestAnimationFrame(animate);
+    }
+
     const categoryManagementList = document.getElementById('categoryManagementList');
     const searchInput = document.getElementById('searchInput');
     const searchInputMobile = document.getElementById('searchInputMobile');
@@ -527,6 +593,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function renderList() {
+        categoryScrollSpacer.style.height = '0px';
         shoppingList.innerHTML = '';
         const filteredItems = getFilteredItems();
 
@@ -615,12 +682,22 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (!nowCollapsed) expandedCategories.add(category.name);
                 else expandedCategories.delete(category.name);
 
-                if (wasCollapsed && !nowCollapsed && currentFilter === 'all') {
-                    const navbarHeight = document.querySelector('.navbar').offsetHeight;
-                    const categoryTop = categoryHeader.getBoundingClientRect().top + window.scrollY;
-                    window.scrollTo({
-                        top: categoryTop - navbarHeight - 8,
-                        behavior: 'smooth'
+                if (currentFilter === 'all') {
+                    requestAnimationFrame(() => {
+                        categoryScrollSpacer.style.height = '0px';
+                        const navbarRect = document.querySelector('.navbar').getBoundingClientRect();
+                        const targetScrollY = window.scrollY
+                            + categoryHeader.getBoundingClientRect().top
+                            - navbarRect.bottom
+                            - 8;
+                        const scrollHeight = document.scrollingElement.scrollHeight;
+                        const contentBottom = categoryScrollSpacer.getBoundingClientRect().bottom + window.scrollY;
+                        const maxScrollY = (scrollHeight > window.innerHeight
+                            ? scrollHeight
+                            : contentBottom) - window.innerHeight;
+
+                        categoryScrollSpacer.style.height = `${Math.max(0, targetScrollY - maxScrollY)}px`;
+                        animateCategoryScroll(targetScrollY);
                     });
                 }
                 }
