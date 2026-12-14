@@ -63,6 +63,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const deleteItemNameModalSpan = document.getElementById('deleteItemNameModal');
     const confirmDeleteItemButton = document.getElementById('confirmDeleteItemButton');
     const deleteItemModalInstance = new bootstrap.Modal(deleteItemModalElement); 
+    const confirmPurchaseModalElement = document.getElementById('confirmPurchaseModal');
+    const confirmPurchaseItemNameSpan = document.getElementById('confirmPurchaseItemName');
+    const confirmPurchaseButton = document.getElementById('confirmPurchaseButton');
+    const confirmPurchaseModalInstance = new bootstrap.Modal(confirmPurchaseModalElement);
 
     const downloadPdfButton = document.getElementById('downloadPdfButton'); // Referência ao novo botão
 
@@ -155,6 +159,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let localCategoryOrderFromFirebase = []; 
     let itemToDeleteId = null; 
     let itemToDeleteName = null; 
+    let pendingPurchaseItem = null;
 
     const emojis = ['🍎', '🥦', '🥛', '🍖', '🍹', '🍞', '🍗', '🍇', '🍉', '🍌', '🍒', '🥕', '🥩', '🍤', '🍰', '🍪', '🍕', '🌽', '🍅', '🥥', '🛒', '🛍️', '📋', '📍', '🧀', '🥚', '🥓', '🥖', '🥐', '🧈', '🧂', '🥫', '🥔', '🍠', '🍯', '🥜', '🫘', '🍝', '🥞', '🧊', '🧃', '🧴', '🧻', '🧼', '🧹', '🧺', '🪣', '🧷', '🪒', '🪥', '🧸', '📱', '💻', '🔋', '💡', '🧾'];
 
@@ -662,6 +667,14 @@ document.addEventListener('DOMContentLoaded', function () {
                     checkbox.setAttribute('aria-label', `Marcar ${item.Nome}`);
                     
                     checkbox.addEventListener('change', async () => {
+                        if (currentFilter === 'pending' && checkbox.checked) {
+                            checkbox.checked = false;
+                            pendingPurchaseItem = item;
+                            confirmPurchaseItemNameSpan.textContent = item.Nome;
+                            confirmPurchaseModalInstance.show();
+                            return;
+                        }
+
                         await updateItemInFirebase(item.id, { Comprado: checkbox.checked });
 
                         if (currentFilter === 'all') {
@@ -672,11 +685,6 @@ document.addEventListener('DOMContentLoaded', function () {
                             renderList();
                         }
 
-                        if (checkbox.checked) {
-                            showToast("Item Comprado!", `Você marcou "${item.Nome}" como comprado.`, "success");
-                        } else {
-                            showToast("Item Pendente!", `Você marcou "${item.Nome}" como pendente.`, "info");
-                        }
                     });
 
                     const itemNameSpan = document.createElement('span');
@@ -941,6 +949,19 @@ document.addEventListener('DOMContentLoaded', function () {
         itemToDeleteId = null; 
         itemToDeleteName = null;
         deleteItemModalInstance.hide();
+    });
+
+    confirmPurchaseModalElement.addEventListener('hidden.bs.modal', () => {
+        pendingPurchaseItem = null;
+    });
+
+    confirmPurchaseButton.addEventListener('click', async () => {
+        const item = pendingPurchaseItem;
+        if (!item) return;
+
+        pendingPurchaseItem = null;
+        await updateItemInFirebase(item.id, { Comprado: true });
+        confirmPurchaseModalInstance.hide();
     });
     
     // Listener para o botão de baixar PDF

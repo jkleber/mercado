@@ -494,6 +494,14 @@ body {
     border-top: 1px solid #e9ecef; 
     padding: 0.75rem 1rem; 
 }
+#confirmPurchaseModal .modal-footer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+#confirmPurchaseModal .modal-footer > .btn {
+    margin: 0;
+}
 
 /* Toast notifications */
 .toast-header {

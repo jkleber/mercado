@@ -268,6 +268,25 @@
                     </div>
                 </div>
 
+                <!-- Modal para confirmar a compra de item pendente -->
+                <div class="modal fade" id="confirmPurchaseModal" tabindex="-1" aria-labelledby="confirmPurchaseModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-sm">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="confirmPurchaseModalLabel">Confirmar compra</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>Deseja marcar "<span id="confirmPurchaseItemName" class="fw-bold"></span>" como comprado?</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-success" id="confirmPurchaseButton">Comprado</button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Modal para Editar Item -->
                 <div class="modal fade" id="editItemModal" tabindex="-1" aria-labelledby="editItemModalLabel" aria-hidden="true">
                     <div class="modal-dialog">
