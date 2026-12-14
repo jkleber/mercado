@@ -35,64 +35,6 @@ document.addEventListener('DOMContentLoaded', function () {
     categoryScrollSpacer.setAttribute('aria-hidden', 'true');
     categoryScrollSpacer.style.height = '0px';
     shoppingList.after(categoryScrollSpacer);
-    let categoryScrollAnimationFrame = null;
-    let removeCategoryScrollAnimationListeners = null;
-
-    function cancelCategoryScrollAnimation() {
-        if (categoryScrollAnimationFrame !== null) {
-            cancelAnimationFrame(categoryScrollAnimationFrame);
-            categoryScrollAnimationFrame = null;
-        }
-        if (removeCategoryScrollAnimationListeners) {
-            removeCategoryScrollAnimationListeners();
-            removeCategoryScrollAnimationListeners = null;
-        }
-    }
-
-    function animateCategoryScroll(targetScrollY) {
-        cancelCategoryScrollAnimation();
-
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            window.scrollTo(0, targetScrollY);
-            return;
-        }
-
-        const startScrollY = window.scrollY;
-        const startTime = performance.now();
-        const duration = 700;
-        const interruptOnUserInput = () => cancelCategoryScrollAnimation();
-        const interruptOnKeyDown = (event) => {
-            if (['ArrowDown', 'ArrowUp', 'End', 'Home', 'PageDown', 'PageUp', ' '].includes(event.key)) {
-                interruptOnUserInput();
-            }
-        };
-        const removeListeners = () => {
-            window.removeEventListener('wheel', interruptOnUserInput);
-            window.removeEventListener('touchstart', interruptOnUserInput);
-            window.removeEventListener('keydown', interruptOnKeyDown);
-        };
-
-        window.addEventListener('wheel', interruptOnUserInput, { passive: true });
-        window.addEventListener('touchstart', interruptOnUserInput, { passive: true });
-        window.addEventListener('keydown', interruptOnKeyDown);
-        removeCategoryScrollAnimationListeners = removeListeners;
-
-        const animate = (timestamp) => {
-            const progress = Math.min((timestamp - startTime) / duration, 1);
-            window.scrollTo(0, startScrollY + (targetScrollY - startScrollY) * progress);
-
-            if (progress < 1) {
-                categoryScrollAnimationFrame = requestAnimationFrame(animate);
-            } else {
-                window.scrollTo(0, targetScrollY);
-                categoryScrollAnimationFrame = null;
-                removeListeners();
-                removeCategoryScrollAnimationListeners = null;
-            }
-        };
-
-        categoryScrollAnimationFrame = requestAnimationFrame(animate);
-    }
 
     const categoryManagementList = document.getElementById('categoryManagementList');
     const searchInput = document.getElementById('searchInput');
@@ -694,7 +636,10 @@ document.addEventListener('DOMContentLoaded', function () {
                             : contentBottom) - window.innerHeight;
 
                         categoryScrollSpacer.style.height = `${Math.max(0, targetScrollY - maxScrollY)}px`;
-                        animateCategoryScroll(targetScrollY);
+                        window.scrollTo({
+                            top: targetScrollY,
+                            behavior: 'smooth'
+                        });
                     });
                 }
                 }
