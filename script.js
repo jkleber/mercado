@@ -337,9 +337,9 @@ document.addEventListener('DOMContentLoaded', function () {
     function getFilteredItems() {
         let filtered = [...items];
         
-        // Mantém o filtro de pendentes/comprados
-        if (currentFilter === 'pending') filtered = filtered.filter(item => !item.Comprado);
-        else if (currentFilter === 'bought') filtered = filtered.filter(item => item.Comprado);
+        // A busca deve considerar itens pendentes e comprados, independentemente do filtro atual.
+        if (!searchTerm && currentFilter === 'pending') filtered = filtered.filter(item => !item.Comprado);
+        else if (!searchTerm && currentFilter === 'bought') filtered = filtered.filter(item => item.Comprado);
         
         // Ajuste na busca: pesquisa apenas no Nome e na Marca
         if (searchTerm) {
@@ -353,7 +353,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function updateFilter(filter) {
-        if (filter === 'all' && searchTerm !== '') updateSearch('');
         currentFilter = filter;
         filterButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.filter === filter));
         renderList();
