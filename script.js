@@ -159,6 +159,8 @@ document.addEventListener('DOMContentLoaded', function () {
     
     let expandedCategories = new Set();
     let searchTerm = '';
+    let searchToastElement = null;
+    let searchToastTimeout = null;
     let sortableInstance = null;
     let localRawCategories = []; 
     let localCategoryOrderFromFirebase = []; 
@@ -354,6 +356,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function updateFilter(filter) {
         currentFilter = filter;
+        searchTerm = '';
+        searchInput.value = '';
+        searchInputMobile.value = '';
         filterButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.filter === filter));
         renderList();
     }
@@ -386,10 +391,10 @@ document.addEventListener('DOMContentLoaded', function () {
             const filteredItems = getFilteredItems();
 
             if (filteredItems.length > 0) {
-                showToast("Busca", `Encontrado: ${filteredItems[0].Nome}`, "info");
+                showSearchToast(`Encontrado: ${filteredItems[0].Nome}`, "info");
                 // Removido o bsOffcanvas.hide() automático para o usuário ver os resultados antes de fechar
             } else {
-                showToast("Busca", `Nenhum item encontrado`, "warning");
+                showSearchToast("Nenhum item encontrado", "warning");
             }
         }
     }
@@ -827,31 +832,70 @@ document.addEventListener('DOMContentLoaded', function () {
         editItemModalInstance.hide();
     });
 
-    function showToast(title, message, type = 'info') { 
+    function showSearchToast(message, type) {
+        searchToastElement = showToast("Busca", message, type, {
+            toast: searchToastElement,
+            autohide: false,
+            removeOnHidden: false
+        });
+
+        if (!searchToastElement) return;
+        if (searchToastTimeout !== null) clearTimeout(searchToastTimeout);
+
+        const toastInstance = bootstrap.Toast.getInstance(searchToastElement);
+        searchToastTimeout = setTimeout(() => toastInstance.hide(), 3000);
+    }
+
+    function showToast(title, message, type = 'info', options = {}) {
         const toastContainer = document.querySelector('.toast-container');
-        if (!toastContainer) return;
-        const toast = document.createElement('div');
-        toast.className = `toast toast-${type}`; 
+        if (!toastContainer) return null;
+
+        const toast = options.toast || document.createElement('div');
+        const isNewToast = !options.toast;
+        if (isNewToast) {
+            toast.className = `toast toast-${type}`;
+        } else {
+            toast.classList.remove('toast-info', 'toast-success', 'toast-warning', 'toast-danger');
+            toast.classList.add('toast', `toast-${type}`);
+        }
         toast.setAttribute('role', 'alert');
         toast.setAttribute('aria-live', 'assertive');
         toast.setAttribute('aria-atomic', 'true');
-        const toastHeader = document.createElement('div');
-        toastHeader.className = 'toast-header'; 
         let iconClass = 'bi-info-circle-fill';
         if (type === 'success') iconClass = 'bi-check-circle-fill';
         if (type === 'warning') iconClass = 'bi-exclamation-triangle-fill';
         if (type === 'danger') iconClass = 'bi-x-octagon-fill';
-        toastHeader.innerHTML = `<i class="bi ${iconClass} me-2"></i><strong class="me-auto">${title}</strong><button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Fechar"></button>`;
-        if (type === 'warning') toastHeader.querySelector('.btn-close').classList.remove('btn-close-white');
-        const toastBody = document.createElement('div');
-        toastBody.className = 'toast-body';
-        toastBody.textContent = message;
-        toast.appendChild(toastHeader);
-        toast.appendChild(toastBody);
-        toastContainer.appendChild(toast);
-        const bsToast = new bootstrap.Toast(toast, { delay: 3000, autohide: true }); 
-        bsToast.show();
-        toast.addEventListener('hidden.bs.toast', () => toast.remove()); 
+
+        if (isNewToast) {
+            const toastHeader = document.createElement('div');
+            toastHeader.className = 'toast-header';
+            toastHeader.innerHTML = `<i class="bi ${iconClass} me-2"></i><strong class="me-auto">${title}</strong><button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Fechar"></button>`;
+            if (type === 'warning') toastHeader.querySelector('.btn-close').classList.remove('btn-close-white');
+            const toastBody = document.createElement('div');
+            toastBody.className = 'toast-body';
+            toastBody.textContent = message;
+            toast.appendChild(toastHeader);
+            toast.appendChild(toastBody);
+            toastContainer.appendChild(toast);
+        } else {
+            const toastHeader = toast.querySelector('.toast-header');
+            toastHeader.querySelector('i').className = `bi ${iconClass} me-2`;
+            toastHeader.querySelector('strong').textContent = title;
+            const closeButton = toastHeader.querySelector('.btn-close');
+            if (type === 'warning') closeButton.classList.remove('btn-close-white');
+            else closeButton.classList.add('btn-close-white');
+            toast.querySelector('.toast-body').textContent = message;
+        }
+
+        const bsToast = bootstrap.Toast.getInstance(toast) ||
+            new bootstrap.Toast(toast, { delay: 3000, autohide: options.autohide !== false });
+        if (!toast.classList.contains('show') && !toast.classList.contains('showing')) {
+            bsToast.show();
+        }
+        if (isNewToast && options.removeOnHidden !== false) {
+            toast.addEventListener('hidden.bs.toast', () => toast.remove());
+        }
+        return toast;
     }
 
     // --- Event Listeners ---
